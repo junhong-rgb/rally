@@ -109,10 +109,16 @@ const MENUS=[['🌶️','トッポッキ'],['🥓','サムギョプサル'],['�
 const ME=new URLSearchParams(location.search).has('me');     // ?me 붙이면 알림 안 감 (내 테스트용)
 
 /* ===== 알림 ===== */
-function ping(msg){if(ME){console.log('[ping]',msg);return;}
+const SID=Math.random().toString(36).slice(2,5), T0=Date.now();
+let STAGE='배구 시작 전';
+function ping(msg){msg=`[${SID}] `+msg;if(ME){console.log('[ping]',msg);return;}
   try{fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:msg,keepalive:true}).catch(()=>{});}catch(e){}}
 let opens=1;try{opens=(+localStorage.getItem('jh_opens')||0)+1;localStorage.setItem('jh_opens',opens);}catch(e){}
 ping(`👀 열었음 (이 폰에서 ${opens}번째)`);
+let away=false;
+function leave(){if(away)return;away=true;ping(`🚪 나감 (${Math.round((Date.now()-T0)/1000)}초째 / 위치: ${STAGE})`);}
+document.addEventListener('visibilitychange',()=>{if(Date.now()-T0<1500)return;if(document.visibilityState==='hidden')leave();else if(away){away=false;ping(`↩️ 다시 돌아옴 (위치: ${STAGE})`);}});
+window.addEventListener('pagehide',leave);
 
 /* ===== 유틸 ===== */
 const $=s=>document.querySelector(s), app=$('#app'), svg=$('#stage');
@@ -220,16 +226,18 @@ async function rally(){
   arms('o2',-30,0,160);
   await fly(66,410,150,1200);
   const stop1=hover(66,410);
+  STAGE='리시브 버튼 앞';
   await tapAt(66,410,'👆 レシーブ！');
-  stop1();
+  stop1();ping('🏐 리시브 누름');STAGE='리시브 후 진행 중';
   await fly(76,545,0,170);
   arms('moe',-50,-50,100);
   flash(90,380,'ナイスレシーブ！','blue');
   await fly(172,250,150,1100);
   arms('moe',0,0,300);
   const stop2=hover(172,250);
+  STAGE='스파이크 버튼 앞';
   await tapAt(172,250,'👆 スパイク！');
-  stop2();
+  stop2();ping('💥 스파이크 누름');STAGE='득점 장면';
   arms('jh',-175,-150,240);
   const jp=jump('jh',100,820);
   await wait(350);
@@ -253,12 +261,12 @@ async function ask(){
   await caption(`<div class="b in">お腹すいた…</div>`);
   await wait(1900);
   await caption(`<div class="b in">今度、一緒に<br><em>ごはん</em>行きませんか？🍚</div>`);
-  ping('❓ 질문 화면 도착');
+  ping('❓ 질문 화면 도착');STAGE='질문 (답 안 누름)';
   await wait(700);
   const s=sheet(`<div class="s">ジュンホンから</div><h2>ごはん、行きませんか？🍚</h2>`);
   const i=await choose(s,[['行く！','b-yes'],['うーん…','b-no']]);
   s.remove();
-  if(i===0){ping('✅ 바로 YES!!');pickDate();}else{ping('❌ NO 1번 → PPT 나감');present();}
+  if(i===0){ping('✅ 바로 YES!!');pickDate();}else{ping('❌ NO 1번 → PPT 나감');STAGE='PPT 시작';present();}
 }
 
 /* ===== 3. NO 1번: 양복 PPT (자동) ===== */
@@ -285,16 +293,18 @@ async function present(){
   dots.style.left='0';dots.style.right='0';dots.style.top=dp.y+'px';
   for(let k=0;k<slides.length;k++){
     scr.innerHTML=`<div class="in">${slides[k]}</div>`;
+    STAGE=`PPT ${k+1}/${slides.length}`;
     dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===k));
     arms('sj',k%2?-112:-130,0,280);
     if(k===slides.length-1){arms('sj',-20,-20,300);}
     await new Promise(r=>{const t=setTimeout(r,k===0?2600:2400);scr.onclick=()=>{clearTimeout(t);r();};});
   }
+  STAGE='PPT 후 재질문 (답 안 누름)';ping('📊 PPT 다 봄 → 재질문');
   const s=sheet(`<h2>…ごはん、どうですか？🍚</h2>`);
   const i=await choose(s,[['行く！','b-yes'],['やっぱりNO','b-no']]);
   s.remove();
   if(i===0){ping('✅ PPT 보고 YES!!');await fade(()=>{clearUI();capNode=null;backToCourt();});pickDate();}
-  else{ping('🙅 NO 2번 (끝) — OK 화면 나감');okEnd();}
+  else{ping('🙅 NO 2번 (끝) — OK 화면 나감');STAGE='OK 화면 (끝)';okEnd();}
 }
 function backToCourt(){courtScene([['moe','moe'],['jh','jh']],false);place('moe',95,640,1,2.0);place('jh',215,640,-1,2.3);}
 
@@ -314,12 +324,13 @@ function dateList(){const out=[],W='日月火水木金土';const d=new Date(DATE
   while(d<=end){out.push({k:`${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})`,md:`${d.getMonth()+1}/${d.getDate()}`,w:W[d.getDay()],we:d.getDay()%6===0});d.setDate(d.getDate()+1);}
   return out;}
 async function pickDate(){
+  STAGE='날짜 고르는 중';
   await caption(null);
   const s=sheet(`<h2>いつがいいですか？📅</h2>
     <div class="chips" id="dates">${dateList().map(o=>`<div class="chip${o.we?' we':''}" data-k="${o.k}">${o.md}<small>${o.w}</small></div>`).join('')}</div>`);
   await new Promise(r=>{s.querySelector('#dates').onclick=e=>{const c=e.target.closest('.chip');if(!c||pick.date)return;
     c.classList.add('on');pick.date=c.dataset.k;setTimeout(r,380);};});
-  ping('📅 날짜: '+pick.date);
+  ping('📅 날짜: '+pick.date);STAGE='메뉴 고르는 중';
   pickMenu();
 }
 async function pickMenu(){
@@ -336,6 +347,7 @@ async function pickMenu(){
   done();
 }
 function done(){
+  STAGE='약속 완료 화면';
   ping(`🤝 약속 완료!! ${pick.date} / ${pick.menu}`);
   const s=sheet(`<h2>約束成立！🎉</h2>
     <div class="ticket">
