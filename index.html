@@ -310,7 +310,7 @@ async function present(){
     await new Promise(r=>{const t=setTimeout(r,k===0?2600:2400);scr.onclick=()=>{clearTimeout(t);r();};});
   }
   STAGE='PPT 후 재질문 (답 안 누름)';ping('📊 PPT 다 봄 → 재질문');
-  const s=sheet(`<h2>…ごはん、どうですか？🍚</h2>`);
+  const s=sheet(`<h2>ごはん、行きましょう！🍚</h2>`);
   const i=await choose(s,[['行く！','b-yes'],['やっぱりNO','b-no']]);
   s.remove();
   if(i===0){ping('✅ PPT 보고 YES!!');await fade(()=>{clearUI();capNode=null;backToCourt();});pickDate();}
