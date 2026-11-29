@@ -113,8 +113,18 @@ const SID=Math.random().toString(36).slice(2,5), T0=Date.now();
 let STAGE='배구 시작 전';
 function ping(msg){msg=`[${SID}] `+msg;if(ME){console.log('[ping]',msg);return;}
   try{fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:msg,keepalive:true}).catch(()=>{});}catch(e){}}
+function devInfo(){try{const u=navigator.userAgent;let os='?',app='브라우저';let m;
+  if(m=u.match(/iPhone OS (\d+)_(\d+)/))os='iPhone iOS '+m[1]+'.'+m[2];
+  else if(m=u.match(/iPad.*OS (\d+)_(\d+)/))os='iPad iOS '+m[1]+'.'+m[2];
+  else if(m=u.match(/Android ([\d.]+);?\s*([^;)]*)/))os='Android '+m[1]+(m[2]&&m[2]!=='K'?' '+m[2].trim():'');
+  else if(/Mac OS X/.test(u))os='Mac';else if(/Windows/.test(u))os='Windows';
+  if(/KAKAOTALK/i.test(u))app='카톡';else if(/Line\//.test(u))app='LINE';else if(/Instagram/.test(u))app='인스타';
+  else if(/CriOS|Chrome\//.test(u))app='Chrome';else if(/Safari\//.test(u))app='Safari';
+  const sc=screen.width+'×'+screen.height+'@'+(window.devicePixelRatio||1)+'x';
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}
+  return `${os} · ${app} · ${sc} · ${navigator.language||'?'} · ${tz}`;}catch(e){return '?';}}
 let opens=1;try{opens=(+localStorage.getItem('jh_opens')||0)+1;localStorage.setItem('jh_opens',opens);}catch(e){}
-ping(`👀 열었음 (이 폰에서 ${opens}번째)`);
+ping(`👀 열었음 (이 폰에서 ${opens}번째)\n📱 ${devInfo()}`);
 let away=false;
 function leave(){if(away)return;away=true;ping(`🚪 나감 (${Math.round((Date.now()-T0)/1000)}초째 / 위치: ${STAGE})`);}
 document.addEventListener('visibilitychange',()=>{if(Date.now()-T0<1500)return;if(document.visibilityState==='hidden')leave();else if(away){away=false;ping(`↩️ 다시 돌아옴 (위치: ${STAGE})`);}});
