@@ -114,7 +114,7 @@ let STAGE='배구 시작 전';
 function ping(msg){msg=`[${SID}] `+msg;if(ME){console.log('[ping]',msg);return;}
   try{fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:msg,keepalive:true}).catch(()=>{});}catch(e){}}
 let opens=1;try{opens=(+localStorage.getItem('jh_opens')||0)+1;localStorage.setItem('jh_opens',opens);}catch(e){}
-ping(`👀 열었음 (이 폰에서 ${opens}번째)`);
+ping(`👀 열었음 · PPT 버전 (이 폰에서 ${opens}번째)`);
 let away=false;
 function leave(){if(away)return;away=true;ping(`🚪 나감 (${Math.round((Date.now()-T0)/1000)}초째 / 위치: ${STAGE})`);}
 document.addEventListener('visibilitychange',()=>{if(Date.now()-T0<1500)return;if(document.visibilityState==='hidden')leave();else if(away){away=false;ping(`↩️ 다시 돌아옴 (위치: ${STAGE})`);}});
@@ -304,7 +304,7 @@ async function present(){
   const i=await choose(s,[['行く！','b-yes'],['やっぱりNO','b-no']]);
   s.remove();
   if(i===0){ping('✅ PPT 보고 YES!!');await fade(()=>{clearUI();capNode=null;backToCourt();});pickDate();}
-  else{ping('🙅 NO 2번 (끝) — OK 화면 나감');STAGE='OK 화면 (끝)';okEnd();}
+  else{ping('🙅 PPT 보고 NO (끝) — OK 화면 나감');STAGE='OK 화면 (끝)';okEnd();}
 }
 function backToCourt(){courtScene([['moe','moe'],['jh','jh']],false);place('moe',95,640,1,2.0);place('jh',215,640,-1,2.3);}
 
@@ -358,7 +358,7 @@ function done(){
   s.querySelector('#redo').onclick=()=>{pick={date:null,menu:null};ping('🔁 다시 고르는 중');pickDate();};
 }
 
-rally();
+backToCourt();STAGE='PPT 시작';present();
 </script>
 </body>
 </html>
